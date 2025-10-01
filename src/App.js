@@ -1,25 +1,37 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Accelerometer } from "expo-sensors";
 
-function App() {
+export default function App() {
+  const [data, setData] = useState({});
+  const [subscription, setSubscription] = useState(null);
+
+  useEffect(() => {
+    // Ativar o acelerômetro
+    _subscribe();
+    return () => _unsubscribe();
+  }, []);
+
+  const _subscribe = () => {
+    setSubscription(
+      Accelerometer.addListener(accelerometerData => {
+        setData(accelerometerData);
+      })
+    );
+    Accelerometer.setUpdateInterval(500); // atualiza a cada 0,5s
+  };
+
+  const _unsubscribe = () => {
+    subscription && subscription.remove();
+    setSubscription(null);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <View style={styles.container}>
+      <Text style={styles.title}>📱 Acelerometro</Text>
+      <Text style={styles.text}>x: {data.x?.toFixed(2)}</Text>
+      <Text style={styles.text}>y: {data.y?.toFixed(2)}</Text>
+      <Text style={styles.text}>z: {data.z?.toFixed(2)}</Text>
+    </View>
   );
 }
-
-export default App;
